@@ -52,7 +52,12 @@ deployments:
     description: Load yesterday's EU poultry prices into Supabase.
     entrypoint: eu_poultry_pipeline/flow.py:poultry_pipeline
     parameters:
-      # member_state_codes: ES,FR,IT,NL,PL
+      member_state_codes:
+        - ES
+        - FR
+        - IT
+        - NL
+        - PL
       write_bronze: false # The cloud container's disk disappears after each run.
       database_secret: eu-poultry-pipeline-database
     work_pool:
