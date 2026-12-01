@@ -53,3 +53,18 @@ def test_a_missing_field_is_named():
     del payload[0]["price"]
     with pytest.raises(ValueError, match="missing fields: price"):
         validate_poultry_prices(payload, "ALL")
+
+
+def test_cross_year_dual_week_numbers_collapse_to_week_one():
+    row_w53 = make_payload(
+        rows=1,
+        beginDate="29/12/2025",
+        endDate="04/01/2026",
+        weekNumber=53,
+    )[0]
+    row_w1 = {**row_w53, "weekNumber": 1}
+
+    silver = validate_poultry_prices([row_w53, row_w1], "PT")
+
+    assert silver.height == 1
+    assert silver["week_number"].to_list() == [1]

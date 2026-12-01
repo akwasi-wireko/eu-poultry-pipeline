@@ -89,6 +89,16 @@ def validate_poultry_prices(
         pl.col("priceType").cast(pl.String, strict=False).str.strip_chars().alias("price_type"),
     )
 
+    # The EU API returns New Year boundary weeks (e.g. 29/12/2025–04/01/2026)
+    # twice with identical prices: once as week 52/53 and once as ISO week 1.
+    same_observation = [*KEY, "member_state_name", "price_eur", "unit"]
+    is_year_end_echo = (
+        (pl.col("begin_date").dt.year() < pl.col("end_date").dt.year())
+        & pl.col("week_number").is_between(1, 53)
+        & (pl.col("week_number") > pl.col("week_number").min().over(same_observation))
+    )
+    silver = silver.filter(~is_year_end_echo.fill_null(False))
+
     rules = {
         "a value is missing or has the wrong type": pl.any_horizontal(pl.all().is_null()),
         "member_state_code is not a 2-letter uppercase ISO code": ~pl.col(

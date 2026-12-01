@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-eu-poultry-pipeline = "eu_poultry_pipeline:main"
+eu-poultry-pipeline = "eu_poultry_pipeline.flow:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
