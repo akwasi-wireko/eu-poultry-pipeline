@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import polars as pl
 from prefect import flow, get_run_logger, task
+from prefect.blocks.system import Secret
 
 from eu_poultry_pipeline import config, extract, load
 from eu_poultry_pipeline.validate import validate_poultry_prices
@@ -65,14 +66,17 @@ def poultry_pipeline(
     end: date | None = None,
     member_state_codes: list[str] | None = None,
     write_bronze: bool = True,
+    database_secret: str | None = None,
 ) -> None:
     """Load weekly EU poultry prices across Member States.
 
     With no dates, the flow catches up: it starts OVERLAP_DAYS before the newest
     stored begin_date (the watermark) and stops at yesterday. Give start and end
     to backfill an explicit range.
+    Set database_secret to the name of a Prefect Secret block that holds a PostgreSQL URL.
     """
-    database = config.DATABASE
+    # In Prefect Cloud the URL comes from a Secret block. Locally it comes from config (.env).
+    database = Secret.load(database_secret).get() if database_secret else config.DATABASE
     codes = member_state_codes if member_state_codes is not None else config.MEMBER_STATE_CODES
     scope = "-".join(sorted(code.upper() for code in codes)) if codes else "ALL"
 
