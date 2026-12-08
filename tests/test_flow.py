@@ -38,3 +38,30 @@ def test_a_temporary_failure_is_retried(tmp_path, monkeypatch):
     poultry_pipeline(start=date(2024, 12, 30), end=date(2025, 1, 5), write_bronze=False)
 
     assert len(calls) == 2
+
+def test_new_source_fields_log_a_schema_drift_warning(tmp_path, monkeypatch):
+    from eu_poultry_pipeline import flow as flow_module
+
+    warnings = []
+
+    class FakeLogger:
+        def info(self, msg, *args):
+            pass
+
+        def warning(self, msg, *args):
+            warnings.append(msg % args if args else msg)
+
+    database = str(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(config, "DATABASE", database)
+    monkeypatch.setattr(
+        extract,
+        "get_poultry_prices",
+        lambda *args, **kwargs: make_payload(farmingMethod="Free range"),
+    )
+    monkeypatch.setattr(flow_module, "get_run_logger", lambda: FakeLogger())
+
+    poultry_pipeline(start=date(2024, 12, 30), end=date(2025, 1, 5), write_bronze=False)
+
+    assert len(warnings) == 1
+    assert "['farmingMethod']" in warnings[0]
+    assert load.count_rows(database) == {"poultry_prices": 5, "poultry_features": 5}
