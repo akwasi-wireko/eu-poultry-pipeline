@@ -43,7 +43,10 @@ Both `poultry_prices` (Silver) and `poultry_features` (Gold) enforce the same 5-
 
 ```text
 eu-poultry-pipeline/
+├── .env.example                    # Example environment overrides for local runs
 ├── .github/workflows/ci.yml        # Lint, format, test, dependency audit & Prefect Cloud deploy
+├── docs/                           # Pipeline plan (plan.md) & CLI cheat sheet
+├── drafts/                         # Initial design notes & exploration notebooks
 ├── prefect.yaml                    # Prefect Cloud Managed work pool deployment specification
 ├── pyproject.toml                  # Project metadata, dependencies & `eu-poultry-pipeline` CLI
 ├── src/eu_poultry_pipeline/
@@ -52,8 +55,10 @@ eu-poultry-pipeline/
 │   ├── validate.py                 # Silver contract validation & schema-drift detection
 │   ├── transform.py                # Polars window features for Gold
 │   ├── load.py                     # Transactional SQLite / PostgreSQL upserts & watermarks
-│   └── flow.py                     # Prefect 3 flow, tasks & CLI entrypoint
-└── tests/                          # Offline pytest suite (extract, validate, transform, load, flow)
+│   ├── flow.py                     # Prefect 3 flow, tasks & CLI entrypoint
+│   ├── hello.py                    # Lab 3 starter flow
+│   └── plan_sketch.py              # Early smoke flow (`eu-poultry-hello` deployment)
+└── tests/                          # Offline pytest suite (conftest, extract, validate, transform, load, flow)
 ```
 
 ## Quickstart (Local Setup)
@@ -64,6 +69,7 @@ eu-poultry-pipeline/
    ```sh
    git clone [https://github.com/akwasi-wireko/eu-poultry-pipeline.git](https://github.com/akwasi-wireko/eu-poultry-pipeline.git)
    cd eu-poultry-pipeline
+   cp .env.example .env
    uv sync
    ```
 
