@@ -124,14 +124,12 @@ def validate_poultry_prices(
 
     return silver.sort(KEY)
 
+
 def unexpected_fields(payload: list[dict]) -> list[str]:
     """List fields the source sent that the contract doesn't use: an early sign of drift."""
     if not isinstance(payload, list):
         return []
     extra = {
-        field
-        for row in payload
-        if isinstance(row, dict)
-        for field in row.keys() - FIELDS.keys()
+        field for row in payload if isinstance(row, dict) for field in row.keys() - FIELDS.keys()
     }
     return sorted(extra)

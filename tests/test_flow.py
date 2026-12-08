@@ -39,6 +39,7 @@ def test_a_temporary_failure_is_retried(tmp_path, monkeypatch):
 
     assert len(calls) == 2
 
+
 def test_new_source_fields_log_a_schema_drift_warning(tmp_path, monkeypatch):
     from eu_poultry_pipeline import flow as flow_module
 

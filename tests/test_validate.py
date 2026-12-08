@@ -4,7 +4,7 @@ import polars as pl
 import pytest
 from conftest import make_payload
 
-from eu_poultry_pipeline.validate import validate_poultry_prices, unexpected_fields
+from eu_poultry_pipeline.validate import unexpected_fields, validate_poultry_prices
 
 
 def test_a_good_batch_becomes_typed_silver_rows():
@@ -68,6 +68,7 @@ def test_cross_year_dual_week_numbers_collapse_to_week_one():
 
     assert silver.height == 1
     assert silver["week_number"].to_list() == [1]
+
 
 def test_new_source_fields_are_noticed_but_dont_break_the_batch():
     payload = make_payload(farmingMethod="Free range")

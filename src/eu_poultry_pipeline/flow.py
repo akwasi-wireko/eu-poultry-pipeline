@@ -8,7 +8,7 @@ from prefect import flow, get_run_logger, task
 from prefect.blocks.system import Secret
 
 from eu_poultry_pipeline import config, extract, load
-from eu_poultry_pipeline.validate import validate_poultry_prices, unexpected_fields
+from eu_poultry_pipeline.validate import unexpected_fields, validate_poultry_prices
 
 
 def is_temporary(task, task_run, state) -> bool:
