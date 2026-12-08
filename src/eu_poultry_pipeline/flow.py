@@ -8,7 +8,7 @@ from prefect import flow, get_run_logger, task
 from prefect.blocks.system import Secret
 
 from eu_poultry_pipeline import config, extract, load
-from eu_poultry_pipeline.validate import validate_poultry_prices
+from eu_poultry_pipeline.validate import unexpected_fields, validate_poultry_prices
 
 
 def is_temporary(task, task_run, state) -> bool:
@@ -52,6 +52,13 @@ def keep_bronze(
 
 @task
 def check(payload: list[dict], member_state: str = "ALL") -> pl.DataFrame:
+    extra = unexpected_fields(payload)
+    if extra:
+        get_run_logger().warning(
+            "Schema drift: the source sent new fields %s. Silver ignores them until you "
+            "add them to the contract.",
+            extra,
+        )
     return validate_poultry_prices(payload, member_state)
 
 
